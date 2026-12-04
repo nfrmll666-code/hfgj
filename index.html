@@ -1,1 +1,545 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cargo 1966 — Витрина @chinaforeverybody</title>
+  <meta name="description" content="Вертикальный Telegram Mini App магазина и карго-сервиса @chinaforeverybody" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    (function(){
+      try{
+        var tg=window.Telegram&&window.Telegram.WebApp;
+        var d=tg&&tg.colorScheme?tg.colorScheme==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if(d)document.documentElement.classList.add('dark');
+      }catch(e){}
+    })();
+  </script>
+  <style>
+    :root{
+      --bg:#f7f6f3;--surface:#ffffff;--surface-2:#efede8;--text:#111113;--muted:#686870;
+      --border:rgba(17,17,19,.08);--accent:#c8102e;--accent-fg:#ffffff;--inv:#111113;--inv-fg:#ffffff;
+      --glass:rgba(247,246,243,.86);--nav-glass:rgba(255,255,255,.92);
+      --font-display:'Unbounded',system-ui,sans-serif;--font-sans:'Manrope',system-ui,sans-serif;--font-mono:'JetBrains Mono',monospace;
+    }
+    html.dark{
+      --bg:#09090b;--surface:#141417;--surface-2:#1c1c21;--text:#f4f4f6;--muted:#9a9aa6;
+      --border:rgba(255,255,255,.09);--accent:#e11d48;--accent-fg:#ffffff;--inv:#f4f4f6;--inv-fg:#09090b;
+      --glass:rgba(9,9,11,.86);--nav-glass:rgba(20,20,23,.92);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{font-family:var(--font-sans);scroll-behavior:smooth;touch-action:manipulation}
+    body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden;transition:background-color .22s ease,color .22s ease}
+    button,input,select{font:inherit;color:inherit}
+    button{cursor:pointer;border:0;background:none;padding:0}
+    .mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+    .disp{font-family:var(--font-display)}
 
+    .bg-wrap{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+    .orb{position:absolute;border-radius:50%;will-change:transform}
+    .orb-a{top:-110px;left:-90px;width:360px;height:360px;background:radial-gradient(circle,rgba(200,16,46,.14) 0%,transparent 70%);animation:floatA 18s ease-in-out infinite}
+    .orb-b{top:35%;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(180,150,110,.12) 0%,transparent 70%);animation:floatB 22s ease-in-out infinite}
+    html.dark .orb-b{background:radial-gradient(circle,rgba(255,255,255,.06) 0%,transparent 70%)}
+    @keyframes floatA{0%,100%{transform:translate3d(-6%,-4%,0) scale(1)}50%{transform:translate3d(7%,6%,0) scale(1.08)}}
+    @keyframes floatB{0%,100%{transform:translate3d(8%,6%,0) scale(1.04)}50%{transform:translate3d(-6%,-7%,0) scale(.96)}}
+    @keyframes fadeUp{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+    @keyframes sheetUp{from{opacity:.7;transform:translate3d(0,100%,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+    @media(prefers-reduced-motion:reduce){.orb{animation:none!important}}
+
+    .hdr{position:sticky;top:0;z-index:30;height:52px;border-bottom:1px solid var(--border);background:var(--glass);backdrop-filter:blur(12px)}
+    .hdr-in{max-width:1200px;height:100%;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+    .desk-nav{display:none;gap:22px;font-size:12px;font-weight:600;color:var(--muted)}
+    .desk-nav button.active{color:var(--accent)}
+    .hdr-act{display:flex;align-items:center;gap:6px}
+    .curr-box{display:flex;padding:2px;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
+    .curr-btn{min-width:30px;height:30px;border-radius:9px;font-size:12px;font-weight:600;color:var(--muted)}
+    .curr-btn.active{background:var(--inv);color:var(--inv-fg)}
+    .cart-btn{height:36px;min-width:44px;padding:0 12px;border-radius:12px;background:var(--inv);color:var(--inv-fg);font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+
+    .main{max-width:1200px;margin:0 auto;padding:14px 16px 88px}
+    .hero{display:grid;gap:14px;margin-bottom:18px}
+    .hero-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;animation:fadeUp .3s ease both}
+    .meta-line{font-size:12px;color:var(--muted);font-weight:500}
+    .hero-h1{font-family:var(--font-display);font-size:clamp(22px,4vw,38px);line-height:1.12;margin:10px 0 0;text-wrap:balance}
+    .hero-p{font-size:14px;line-height:1.55;color:var(--muted);margin:12px 0 0}
+    .hero-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    .btn-primary{height:46px;padding:0 18px;border-radius:14px;background:var(--accent);color:var(--accent-fg);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s}
+    .btn-primary:active,.btn-ghost:active,.add-btn:active{transform:scale(.96)}
+    .btn-ghost{height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .hero-rate{background:linear-gradient(135deg,#18181b 0%,#2b1016 100%);color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--border)}
+    .rate-big{font-family:var(--font-mono);font-size:26px;font-weight:700;margin-top:6px}
+
+    .toolbar{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+    .search-in{width:100%;height:44px;border-radius:14px;border:1px solid var(--border);background:var(--surface);padding:0 14px;font-size:14px;outline:none}
+    .search-in:focus{border-color:var(--accent)}
+    .seg{display:inline-flex;padding:3px;border-radius:12px;border:1px solid var(--border);background:var(--surface);align-self:flex-start}
+    .seg button{height:34px;padding:0 12px;border-radius:9px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+    .seg button.active{background:var(--inv);color:var(--inv-fg)}
+    .cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+    .cats::-webkit-scrollbar{display:none}
+    .cat-btn{height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0}
+    .cat-btn.active{background:var(--inv);color:var(--inv-fg);border-color:transparent}
+
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .news-grid{display:grid;grid-template-columns:1fr;gap:14px}
+    .card{content-visibility:auto;contain-intrinsic-size:0 310px;background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;animation:fadeUp .28s ease both}
+    .img-box{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,var(--surface-2),rgba(200,16,46,.08));overflow:hidden;width:100%}
+    .img-box img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s ease}
+    .fav-btn{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.86);color:#111;display:flex;align-items:center;justify-content:center;font-size:16px}
+    html.dark .fav-btn{background:rgba(9,9,11,.78);color:#fff}
+    .fav-btn.on{color:var(--accent)}
+    .card-body{padding:12px;display:flex;flex-direction:column;flex:1;justify-content:space-between;gap:10px}
+    .card-meta{font-size:11px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .card-title{font-size:13.5px;font-weight:600;line-height:1.32;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .card-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border)}
+    .price-main{font-family:var(--font-mono);font-size:14.5px;font-weight:700}
+    .price-sub{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+    .add-btn{min-width:42px;height:42px;border-radius:12px;background:var(--inv);color:var(--inv-fg);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 10px}
+    .add-btn.in{background:var(--accent);color:#fff;font-size:12px}
+
+    .panel{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px;margin-top:12px}
+    .field{margin-top:12px}
+    .field label{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-bottom:6px}
+    .in-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .inp{width:100%;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);padding:0 12px;font-size:14px;outline:none}
+    .inp:focus{border-color:var(--accent)}
+    .summary-box{margin-top:14px;padding:14px;border-radius:16px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+    .sum-row{display:flex;justify-content:space-between;gap:8px}
+
+    .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;border-top:1px solid var(--border);background:var(--nav-glass);backdrop-filter:blur(12px);padding-bottom:env(safe-area-inset-bottom)}
+    .bnav-grid{display:grid;grid-template-columns:repeat(4,1fr);height:58px}
+    .bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;color:var(--muted)}
+    .bnav button.active{color:var(--accent)}
+    .bnav-ico{font-size:17px;line-height:1}
+
+    .modal-back{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}
+    .modal-back.open{display:flex}
+    .sheet{width:100%;max-width:540px;max-height:91dvh;background:var(--bg);border-radius:24px 24px 0 0;border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;animation:sheetUp .24s cubic-bezier(.16,1,.3,1)}
+    .sheet-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+    .sheet-body{padding:16px;overflow-y:auto;flex:1}
+    .sheet-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface)}
+    .close-btn{width:40px;height:40px;border-radius:50%;font-size:18px;display:flex;align-items:center;justify-content:center}
+
+    .hidden{display:none!important}
+    @media(min-width:768px){
+      .desk-nav{display:flex}.bnav{display:none}.main{padding:22px 24px 48px}
+      .hero{grid-template-columns:1.35fr .65fr}.toolbar{flex-direction:row;justify-content:space-between;align-items:center}
+      .search-in{max-width:380px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+      .news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .modal-back{align-items:center;padding:16px}.sheet{border-radius:24px}
+    }
+    @media(min-width:1080px){
+      .grid{grid-template-columns:repeat(4,minmax(0,1fr))}.news-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-wrap" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div></div>
+
+  <header class="hdr">
+    <div class="hdr-in">
+      <button class="brand" onclick="setTab('catalog')">CARGO 1966</button>
+      <nav class="desk-nav">
+        <button id="dn-catalog" class="active" onclick="setTab('catalog')">Витрина</button>
+        <button id="dn-news" onclick="setTab('news')">Новости</button>
+        <button id="dn-sourcing" onclick="setTab('sourcing')">Выкуп и OEM</button>
+        <button onclick="openTg('https://t.me/chinaforeverybody')">Канал</button>
+      </nav>
+      <div class="hdr-act">
+        <div class="curr-box" id="curr-box"></div>
+        <button class="cart-btn" onclick="openCart()">Заявка <span id="hdr-cnt" class="mono">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="view-catalog">
+      <div class="hero">
+        <div class="hero-card">
+          <div>
+            <div class="meta-line">Cargo 1966 — доставка из Китая · @chinaforeverybody</div>
+            <h1 class="hero-h1">Товары и выкуп из Китая без комиссии</h1>
+            <p class="hero-p">Прямые цены в юанях, проверка на складах в Пекине, Гуанчжоу и Иу, консолидация и доставка от 2 кг.</p>
+          </div>
+          <div class="hero-btns">
+            <button class="btn-primary" onclick="setTab('sourcing')">Заказать по ссылке / OEM</button>
+            <button class="btn-ghost" onclick="setTab('news')">Новости канала</button>
+          </div>
+        </div>
+        <div class="hero-rate">
+          <div style="font-size:12px;opacity:.8">Экспресс 2–4 дня · Обычная 7–14 дней</div>
+          <div>
+            <div style="font-size:12px;opacity:.75">Курс расчёта сегодня</div>
+            <div class="rate-big" id="hero-rate">1 ¥ = 12.44 ₽</div>
+          </div>
+          <div style="font-size:12px;opacity:.8">0% комиссия за выкуп на 1688, Taobao, JD</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="search-in" class="search-in" type="search" placeholder="Поиск: пауэрбанк, чайник, наушники..." oninput="renderCatalog()" />
+        <div class="seg">
+          <button id="mode-china" class="active" onclick="setPriceMode(false)">Цена в Китае</button>
+          <button id="mode-turnkey" onclick="setPriceMode(true)">Под ключ</button>
+        </div>
+      </div>
+      <div class="cats" id="cat-tabs"></div>
+      <div class="grid" id="product-grid"></div>
+    </section>
+
+    <section id="view-news" class="hidden">
+      <div class="meta-line">Лента канала @chinaforeverybody</div>
+      <h1 class="hero-h1" style="margin-bottom:14px">Новости и репортажи</h1>
+      <div class="cats" id="news-tabs" style="margin-bottom:14px"></div>
+      <div class="news-grid" id="news-grid"></div>
+    </section>
+
+    <section id="view-sourcing" class="hidden">
+      <div class="meta-line">Сервисы Cargo 1966 · Выкуп 0% комиссии</div>
+      <h1 class="hero-h1" style="margin-bottom:14px">Выкуп по ссылке, OEM и калькулятор</h1>
+      <div class="seg" style="margin-bottom:12px">
+        <button id="st-link" class="active" onclick="setSourcingTab('link')">1688 / Taobao / OEM</button>
+        <button id="st-calc" onclick="setSourcingTab('calc')">Объёмный вес</button>
+      </div>
+
+      <div id="box-link" class="panel">
+        <div class="field" style="margin-top:0">
+          <label>Ссылка на товар (1688, Taobao, Poizon) или OEM-номер запчасти (HOWO, Shacman, Volvo, MAN)</label>
+          <input id="src-query" class="inp" placeholder="https://detail.1688.com/... или WG9725540060" />
+        </div>
+        <div class="in-row">
+          <div class="field"><label>Цена в Китае (¥)</label><input id="src-cny" class="inp mono" type="number" value="350" oninput="calcSourcing()" /></div>
+          <div class="field"><label>Вес (кг)</label><input id="src-kg" class="inp mono" type="number" step="0.5" value="2.5" oninput="calcSourcing()" /></div>
+        </div>
+        <div class="in-row">
+          <div class="field"><label>Направление</label>
+            <select id="src-dest" class="inp" onchange="calcSourcing()">
+              <option value="RU">Россия</option><option value="KZ">Казахстан / СНГ</option><option value="EU">Европа</option>
+            </select>
+          </div>
+          <div class="field"><label>Доставка</label>
+            <select id="src-spd" class="inp" onchange="calcSourcing()">
+              <option value="standard">Обычная (7–14 дн.)</option><option value="express">Экспресс (2–4 дн.)</option>
+            </select>
+          </div>
+        </div>
+        <div class="summary-box" id="src-summary"></div>
+        <button class="btn-primary" style="width:100%;margin-top:14px" onclick="sendCustomOrder()">Отправить на расчёт в @cargo1966_zayavki_bot</button>
+      </div>
+
+      <div id="box-calc" class="panel hidden">
+        <div class="in-row">
+          <div class="field" style="margin-top:0"><label>Длина (см)</label><input id="c-l" class="inp mono" type="number" value="40" oninput="calcVolumetric()" /></div>
+          <div class="field" style="margin-top:0"><label>Ширина (см)</label><input id="c-w" class="inp mono" type="number" value="30" oninput="calcVolumetric()" /></div>
+        </div>
+        <div class="in-row">
+          <div class="field"><label>Высота (см)</label><input id="c-h" class="inp mono" type="number" value="25" oninput="calcVolumetric()" /></div>
+          <div class="field"><label>Фактический вес (кг)</label><input id="c-kg" class="inp mono" type="number" step="0.5" value="3.5" oninput="calcVolumetric()" /></div>
+        </div>
+        <div class="summary-box" id="vol-summary"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bnav" aria-label="Навигация">
+    <div class="bnav-grid">
+      <button id="bn-catalog" class="active" onclick="setTab('catalog')"><span class="bnav-ico">⊞</span><span>Витрина</span></button>
+      <button id="bn-news" onclick="setTab('news')"><span class="bnav-ico">☰</span><span>Новости</span></button>
+      <button id="bn-sourcing" onclick="setTab('sourcing')"><span class="bnav-ico">⇄</span><span>Выкуп / OEM</span></button>
+      <button onclick="openCart()"><span class="bnav-ico">🛍</span><span>Заявка (<span id="bn-cnt">0</span>)</span></button>
+    </div>
+  </nav>
+
+  <div id="modal" class="modal-back" onclick="if(event.target===this)closeModal()">
+    <div class="sheet">
+      <div class="sheet-hdr">
+        <div id="modal-kicker" class="meta-line"></div>
+        <button class="close-btn" onclick="closeModal()" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="modal-body" class="sheet-body"></div>
+      <div id="modal-foot" class="sheet-foot"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_HOST = 'https://ais-dev-kk4inafht2mlj62y3buwma-537591416711.us-east5.run.app';
+    function resolveImg(raw){
+      if(!raw) return '';
+      if(raw.startsWith('/api/')) return API_HOST + raw;
+      if(raw.startsWith('/src/')) return API_HOST + raw;
+      if(raw.startsWith('https://')) return API_HOST + '/api/media?url=' + encodeURIComponent(raw);
+      return raw;
+    }
+    function imgFallback(el, raw){
+      if(!el.dataset.triedDirect && raw && raw.startsWith('https://')){
+        el.dataset.triedDirect = '1';
+        el.src = raw;
+      } else {
+        el.style.opacity = '0';
+      }
+    }
+
+    const DATA = {
+      r: { CNY_RUB: 12.44, USD_RUB: 83.38, KZT_RUB: 0.1824 },
+      p: [
+        {id:977,t:"Пауэрбанк Ugreen P8 (10 000 мА·ч, 45 Вт)",b:"Ugreen",c:"Заряд и гаджеты",y:459,w:0.45,s:["10 000 мА·ч","USB-C 45 Вт"],d:"Внутри Ugreen P8 крошечный насос гоняет охлаждающую жидкость при быстрой зарядке. Ёмкость 10 000 мА·ч, встроенный кабель USB-C на 45 Вт и магнитная зарядка 15 Вт.",img:"https://cdn4.telesco.pe/file/uvXP8U5h1LzvHFCLLwELcdhsGQ4Dk9J-hGixVAanw1z9DZHJv2q_H5pQCrgLwWbUENepkv0tyw5bcX5sByJkrEFjgOajq-Jlc3YywN9gGlJn9sfOa_4TOdJ56lpehKxzRmDzxGkk6qoa7fHKE2edMBNXfqt8lH5-BO_5yXrtKCABnaH3HYHhXzzw6-UDH9Z3lihr820iWsEDml5-w-0Z7A_ta2NHhlxIX87Pc7CyvXvHdL7Ye3_A8_tmYjFCJdRB9OE5b8ZdZ9qOJbOcbeRDRDIhwy5wTwY7JU3zV2ZX7QxVOo_SSWM5TasWrmRqEwGr9hjiJETJAG9g8KtHsPktAA.jpg",u:"https://t.me/chinaforeverybody/977"},
+        {id:965,t:"Привод для штор Xiaomi Mijia Curtain Companion",b:"Xiaomi",c:"Умный дом",y:259,w:1.2,s:["IP44","4 мес. работы"],d:"Вешается на цепочку уже установленной шторы и тянет её вверх-вниз без проводов и ремонта. Поднимает до 4 кг, защита IP44, управление из приложения и голосом.",img:"https://cdn4.telesco.pe/file/a0qG0WqXjpkg1V1rKFJHJ6G_stKoR3OcVTnDM6BRBKF1XGGaJMBSKXHKwjd9eB9KUQfvkxuSHZykKKsZbqhfQbO39p9QCkVq0UydG_-N7isJTswcriNo6qFWhVv-4YGwOSCxXo5zlbKtMTnVbJeZEZLJi_90NE4w-y7S2Uey2O6JHanp2V64lNuShTBadmjJxW9cxQtw2XGgX-OSZAtst0qxBBGDBNHjTDbD4HKhOKRykR81LYP4FlHjG4N8ROHRJY_NYGiryeT3Huudb0ZD9XDzcHsNwAqSr-rF66wbw8RvZ4s-JCGPVaGzP7aP2eFqDEkKcDSYOvI_0KvkBaW_Tg.jpg",u:"https://t.me/chinaforeverybody/965"},
+        {id:963,t:"Водяное одеяло Xiaomi Mijia Blanket Pro",b:"Xiaomi",c:"Умный дом",y:799,w:3.2,s:["25–55 °C","Mi Home"],d:"Греет тёплой водой без проводов, у каждой половины кровати свой бак и температура от 25 до 55 °C. Таймер, режим просушки и автоотключение.",img:"https://cdn4.telesco.pe/file/c9rp7XAsNJtnkJbLZDLnr6clIAyIzPCUsS7zHryj9Yh-1xBDhd89pXe1UOwkltqoPUS9diTgll1vAw643S7jl7ff7gFsf1Ma_8KqJyO2F-UUeBOIMdKHoKsFV0ysx8yu-2Kp49f1NBlIg6d0fSJ4550u_mbhDhw3_dQrSR2-7IqgjX5GsE5YY8rmt7-bFfC_rvxzcE8Bx7wLuEN7tgwIDCkAFz5ivJlF97OHD_NkDmT1Ky7t9TRghNNmtq_KDY9LDdqOl4aqNOF2WgTDBxfLUHQibmjYpMVJYbJfM2bQ6xmwFi5o6T9e_r1tm6eeE3ji-kv-Ymcd8FDxo6nMsrowGg.jpg",u:"https://t.me/chinaforeverybody/963"},
+        {id:961,t:"Фитнес-браслет Rollme PulseFit (без экрана)",b:"Rollme",c:"Здоровье и быт",y:null,w:0.45,s:["5ATM","15 дней"],d:"Браслет без экрана: круглосуточно отслеживает пульс, SpO2, сон, снимает ЭКГ и HRV. Алюминиевый корпус, тканевый ремешок, до 15 дней работы.",img:"https://cdn4.telesco.pe/file/Ai5eIamyT05ip8w_WMbW42Pdqc1utN1u4N_2_MVu75ie-2UzVJSAhYefzlPkvI4evlTkS0GcVw9gTMm_M0WKebH0A0J2eJifOJQ-vU0nGcrY5xYPPBxuTVyaLTHqdnnu7hqHp2QOjByc48ZObt7rnFBR1Ik5igvPPzhm-2G0rPTPgOi-vwFMCG6FpKhSs11V1NcJrYmVWbKqOeRN4KFKiizYgoYPjyiVQfwC_MWpJjqVXxAmaHspgQ8EUIGii608L75oS9ZrAPZVtQwX8_3zd_xF0Rz3jieDYeaQ99Xabh5OiIyOyjiUgdd8kUcXE1fSzvAchVb82Fnnafzp2r6Neg.jpg",u:"https://t.me/chinaforeverybody/961"},
+        {id:959,t:"Рация Xiaomi Walkie-Talkie 2S Orange",b:"Xiaomi",c:"Заряд и гаджеты",y:299,w:0.35,s:["4 Вт","IP54","USB-C"],d:"Вес 130 г, цветной экран 1,77\", мощность 4 Вт (до 5 км в городе), 100 каналов, защита IP54, подключение Bluetooth-наушников и FM-радио.",img:"https://cdn4.telesco.pe/file/AQJ6iSnPmGlzpzE5CEPfDtDc7S3lD79vG9YwvOtQtIUws_ka4BlgvKtGPAQT0Zoh9PnJ9xMP3DvaaYZEjPzmBrSY4gUna0wIvX-tHoxFIyz3MYWoY4klcZSqgoGrRu0IqPM3ix_ALCN_2-tza3oc2-dPKAU55dTFUrgczX-KK4KeSguH6z0-w2zhZkU3Igf4FL9YXWIpBaMa9-ZS6iaIR8kLSGwM3Q0KGXBrczE3wPdaxfdG3OBCrMfIPNeN61WRWVT9q8s3ZvAI5IClhv7eCyFECyODuC40DtTVFVFCOdevECTsCJI8KA33C3-fXMJfAIrW0i08UebA17Vk7FX4DA.jpg",u:"https://t.me/chinaforeverybody/959"},
+        {id:957,t:"Зарядное устройство Ugreen X740 (60 Вт)",b:"Ugreen",c:"Заряд и гаджеты",y:109,w:0.3,s:["60 Вт","Дисплей"],d:"На дисплее отображается мощность, протокол, ток и температура с анимированным котом. Поддержка iPhone, iPad, MacBook Air и PPS для Android.",img:"https://cdn4.telesco.pe/file/DA_5rCQoWQ8ZqyZRn7xFc1UObtT0aXmYEN5QxNIjslpwKElJht259MtYpPP-1bz5gREuEhNTzHrOQNz5UluKX3JnaR5Rii6mFXe3IcxOYMxOs37vpNE74x2A4Mq-0ePNCv1yOQSKM2WE2kcZxODDS69_LKHmNmHHt9NwSm1nl-GBHeI2FAqNNAmtN7Bnc56qWjrvOQ69pkyaGSYuuE7SoUYGkkfbic6ElIw7w98abZAdKY3kV1vCJJjeNa6NmgXm1kiXfIR-0Djad3ci6CUi6nJJEbExGanSQ_pyYdA1V5KfvbaveF3WBCpGPFhNXJMITbrUtH6hKQwPzuwL9sIT0g.jpg",u:"https://t.me/chinaforeverybody/957"},
+        {id:955,t:"Коллекция фигурок Pop Mart LABUBU (12 шт.)",b:"Pop Mart",c:"Авто и декор",y:69,w:0.45,s:["THE MONSTERS","12+1"],d:"Серия «Секретная галерея»: монстрики в образах картин да Винчи, Климта, Вермеера и Рембрандта. Один бокс 69 юаней, полный сет — 828 юаней.",img:"https://cdn4.telesco.pe/file/WcWzzCLcuwfbi2r5e0k_EgqZUSRFCOvHze0yNsvmJIh_cBn6mbd4MiXCZAJi7Ww9K4rAbeSt6bxs3m7iVKHzaG8DQ0sqokT4S2gEQAgF1VQvWMAcNddAMK5NfQ4hWErbNX0ADL7L-JaV-V26_iTTJwqdQ_uNJKCwv1x1kfWFV8waDA2FC7N8DOr0bAwBsmukIH4W5HssQwA4djGBJECVTM5ANGJbOhp8cO-OvHSMQEDuRxQv-BUV5l1Xdh5eu4mWtPeXrOAtQU5xshq0MT__RYF-E0RSS13a7w1fvJAIkJWSRCxxIvC_efcWMwV8Jd4qQNBU0psb6sI0orIBfWn9kg.jpg",u:"https://t.me/chinaforeverybody/955"},
+        {id:953,t:"Автомобильная зарядка JD.com LX06 (130 Вт)",b:"JD.com",c:"Авто и декор",y:99,w:0.35,s:["130 Вт","USB-C 70 см"],d:"Встроенный выдвижной кабель USB-C 70 см до 100 Вт + порты USB-C и USB-A (всего до 130 Вт). LED-индикатор режима зарядки, вес 82 г.",img:"https://cdn4.telesco.pe/file/j_lyu1OKs7GbEr1dpOF9y2zKbGfUBRlWEXCDuv3nEMwTWHhMmWAmiJ99mDytD4KSZecsOEEx4kGnFawvGZ-vQZhyGheuacPQCpIL6e36QMUOMEmNQG7FCsLp8TWaobrawDwBu8n-3zOsuBxN2jsX8gsg6rM1Bz4_OmhVkF8bhFadeX99rHiKyN12IDILiXgAt8CLmhD76LitaUJRVnkuI0Ya6Km8nJiWd7EkiMIjeuXWW2fiz064wZnoekVWS9DgFVx8wVznTi9b7_W0umypA_jChYhmnGJNmYCZxhdAN0dJ0CeS4plJ7RWIcHQfVSBVcjxYsnO_Jzdnw17n4oPbHA.jpg",u:"https://t.me/chinaforeverybody/953"},
+        {id:951,t:"Наушники-клипсы Edifier Hecate Sona Clip",b:"Edifier",c:"Аудио",y:468,w:0.35,s:["BT 6.1","LDAC","IP56"],d:"Открытая дужка с памятью формы из никелида титана, поддержка LDAC и Dolby Audio, влагозащита IP56, до 11 часов работы без кейса.",img:"https://cdn4.telesco.pe/file/Hj29uInGOjvshKAZQQb2wymiQ4GYC7kgpHHtcKo6brr8INS0Bz7UdhGOAJVSOVdgwK-vOK2wg_XtfuHc0PDCNpl7UgHtFwAn0Vfs-F9Tqz7p6AzY_qGcPtJ_MyMCir-RN_UMIjD7q7rV9BVGDck3rB49m8CuJO6TG3ymBgU88emUtvW1cq8_YZylwY1woNOFkAyl876SiLfT22a5taWDa5t1Hg-ADcGQyCBGq4r13mUc4tXdNkRzSLcpXzL0NhDqIV2W9j8m1kMhypuHAJwwNm3JKjitFgcDGwBNnXxMNtRxqkF6HaCQzAez3eMWHKU0lwhGqpZrjC4ztA2P7JcJrw.jpg",u:"https://t.me/chinaforeverybody/951"},
+        {id:949,t:"Магнитный пауэрбанк Cuktech 5 Air (7,7 мм)",b:"Cuktech",c:"Заряд и гаджеты",y:299,w:0.35,s:["5000 мА·ч","7,7 мм"],d:"Ультратонкий алюминиевый корпус 7,7 мм и вес 115 г. Магнитная зарядка до 15 Вт (iPhone 7,5 Вт), по кабелю — до 25 Вт.",img:"https://cdn4.telesco.pe/file/SGdxAiXn-qhhxiu_u8OtzMwZJ2KocJUhMyFMMQXZA8j2jKB3KBP9j0jehKeEa0s7FexJGXyC24j3387icN9CfpfIFg5QElrN2AKkleekp-nsowTFohNLGrhoLusS1_dKSriXldOomVosKUWa8gbsw2nFwOMZsmCi1UhBLEmFXZZGgKNaa4Zlt_v2lMGJcXr1LhFytdestc1c1K7E2PrJ11TZU6AFzp7OVaCo-K63jhd3iQO3BGv7Emw4N2lCu4s_cZS3xbH2AFqdzsqU-rXvuCu-CLqAT-M5QeqxCnKUQSpsM1INXABghu4xne3TeRJlXfsUjtUuf5jZw7LFLyReYQ.jpg",u:"https://t.me/chinaforeverybody/949"},
+        {id:947,t:"Умный торшер Xiaomi Mijia Floor Lamp",b:"Xiaomi Mijia",c:"Умный дом",y:719,w:4.8,s:["16 млн цветов","1,7 м"],d:"Высота 1,7 м, 2 независимых источника света, 18 световых эффектов, плавная регулировка яркости и температуры, расписание в Mi Home.",img:"https://cdn4.telesco.pe/file/BpH__MhIeozO0mGZRCsL_WUgZh5mWaO2KRXwqk9McuWiVo5rr-tCj7bMke1JogdQu8ePkj0D02FAdXLVXVnoI6SrJEgrkrf0AA8dVjlLbA8ufDsqO72uYtfHnw4JEmRptfno2uOrXRuj0kKb3G5BxtwM0iYn8RTfNk4lr7ByXRy6brNZq98EWQXcevz7sQyziKHkM0y5bp5ywx3SMcgEUcDJJlU8zB9qEbDLmc24S0zXGyTO4WdnGnEglRxwECwPLyE2WNDbuEk8OQspjkfBKA4NgJytsNoudEOPYezVUPEVIXXQ4PPHH2A2AFUsS6YZsfL2Ip9o1WGrWxeSIVVtyg.jpg",u:"https://t.me/chinaforeverybody/947"},
+        {id:939,t:"Умный чайник Xiaomi Mijia Health Pot 2 Pro",b:"Xiaomi",c:"Умный дом",y:339,w:1.2,s:["1,8 л","1200 Вт","40–90 °C"],d:"Автоматическое магнитное ситечко из стали 316L за 2,5 секунды отделяет заварку от воды. 11 ступеней температуры и 8 программ.",img:"https://cdn4.telesco.pe/file/hwFQP2xFU4qspRkL_fmmzAsgF21OJxrU707unqhlHKa2AR0opFk9bCXARIJuoW2TJDrIZ36Wz6P6vDvBlF9oHg04QJXOJzf3AnAqug3AYHsRsRvz0NfufdfWsy5vuMRN60jQnYwJBHQjJpTWEa4UeKa7jACEDm_3P3o0axzyYkEaDUnZqIG_hjFfIlAhpVsaEX7IbbqKjqRMrpDHX9PupKON7HslG4MnR3sH1jyfgqk8h_yMLrPz0hwPgBR4qVWKzlx7TyR6iKkX09QCUswy9DypOLB43RelSFGOjbQq7PirhwjRvRpOvZt_daYeo-jWbYjL6yrm4FBntPysiOmJ7g.jpg",u:"https://t.me/chinaforeverybody/939"}
+      ],
+      n: [
+        {id:977,t:"Ugreen выпустила пауэрбанк с жидкостным охлаждением",tag:"Новинки Китая",d:"Внутри Ugreen P8 крошечный насос гоняет охлаждающую жидкость при быстрой зарядке. Ёмкость 10 000 мА·ч, встроенный USB-C 45 Вт и экран мощности.",img:"https://cdn4.telesco.pe/file/uvXP8U5h1LzvHFCLLwELcdhsGQ4Dk9J-hGixVAanw1z9DZHJv2q_H5pQCrgLwWbUENepkv0tyw5bcX5sByJkrEFjgOajq-Jlc3YywN9gGlJn9sfOa_4TOdJ56lpehKxzRmDzxGkk6qoa7fHKE2edMBNXfqt8lH5-BO_5yXrtKCABnaH3HYHhXzzw6-UDH9Z3lihr820iWsEDml5-w-0Z7A_ta2NHhlxIX87Pc7CyvXvHdL7Ye3_A8_tmYjFCJdRB9OE5b8ZdZ9qOJbOcbeRDRDIhwy5wTwY7JU3zV2ZX7QxVOo_SSWM5TasWrmRqEwGr9hjiJETJAG9g8KtHsPktAA.jpg",p:977,u:"https://t.me/chinaforeverybody/977"},
+        {id:975,t:"Чек-лист «10 проверок поставщика на 1688 до оплаты»",tag:"Логистика и гайды",d:"Как отличить фабрику от перекупщика, где проверить компанию, почему нельзя платить «на карту со скидкой» и что спросить до первого заказа.",img:"https://cdn4.telesco.pe/file/cwlrZhV0ieb6HF17t1zQ1LVRG-gX10Gy8NkbwqDABZ4ZiL47Ffg_Q5u1CI9PHygO5Matcg1wxqUlrWGFG0N0Cbkg8Cn1ZJUD3fhimAkFocGtKgJEQrHI24WV2SmYTyIuWDSU6DqzZTRQC2NEknRsDMrYVVhDgmnsezdB2r1a-RpUDCefKj70iLUJN5cILP2y6w8_N3AjaMENKyTw5CvrB2TZ9yILp-3noRfRP3OPakfJQl_6l7yaJYunTkGEyaPewSYwwUVTUViovJu0dBPlWt4SJOZ9JrKoin-ku1QhjDRuYogMet-N_PDvcCsnHvf-rB3dVCjpSGG4L_1GijPhMA.jpg",u:"https://t.me/chinaforeverybody/975"},
+        {id:972,t:"Automechanika в Шанхае — крупнейшая выставка автозапчастей",tag:"Логистика и гайды",d:"Около 7 600 экспонентов, 16 павильонов: запчасти для легковых и грузовых машин HOWO, Shacman, FAW, Volvo, Scania, MAN. Привозим по OEM и VIN.",img:"https://cdn4.telesco.pe/file/HDJL2UgZOWUrJbgUbHyba8elgr5gFiGBLbRPfIu3Ld3xYw7GC3fq_vDTYcrpPdtXnG5u2FzdozLaSHQhRIYdFKYIDldzr-aGkJgfO2ZN5JyS35rR61GEeyoM_ZPMwExvMmGFwVXjMxVVIAV2mfCCwuoVejlvh62E46G9qk0C_Upnz69HRDJy6IpsogmPjiGUPxTYHq_IMRilir4xlNA2x3u09UHH2Vghj-ulbUH03Al5binjssicw6Ufykc8R_WkmTPXY3PoyrbzwExjAyjaRFm93wU5TKymeJkw4CyL_-2ZzV3ZBAGHwEoQwuYHzA5wyfFDUO5TaaWtetB8I4I5sA.jpg",u:"https://t.me/chinaforeverybody/972"},
+        {id:966,t:"Среда начинается в офисе Cargo 1966 в Пекине",tag:"Логистика и гайды",d:"Принимаем заявки, считаем доставку, сверяем сроки по каждому грузу. Экспресс от 2–4 дней, обычная 7–14 дней.",img:"https://cdn4.telesco.pe/file/G_lmK1fmK61i4_oZ0heV50iKrNCVScH3Rw3t-BX7tK0VhhUeFMS8jThLTXeizFkvBlnhSkBkdRETotr1tt6rWAkAITGsFvpBwQgGsYEK5XlOlVDW89FYBFHdvGw5u1sFAXYbe4rAKNDnMKvmBpov6FyCTeI0I_4Q0SgQLWX3Y5wCC2fBU6ycgkEO0xMEy2FV-pEatS17ZtZbclRIO26qZ841gedcgtyqa9VFSbnMo540gFzdbgcYzltbfQJzH532sQpURb7FLVp-Rkqs3OKh8OhjZOr1TOFJs3RARpUfaTYIL7McLeyZlqj7mkFdVWa2QPcsmmGvBwFRC4N4aSUHJQ.jpg",u:"https://t.me/chinaforeverybody/966"}
+      ]
+    };
+
+    const CATS = ['Все','Умный дом','Заряд и гаджеты','Аудио','Здоровье и быт','Авто и декор'];
+    const NCATS = ['Все','Китай изнутри','Новинки Китая','Логистика и гайды'];
+    const CURRS = [{c:'RUB',s:'₽'},{c:'KZT',s:'₸'},{c:'CNY',s:'¥'},{c:'USD',s:'$'}];
+    const LOGI = {RU:{standard:4.5,express:9.8},KZ:{standard:3.9,express:8.6},EU:{standard:6.8,express:13.5}};
+
+    let state = { tab:'catalog', cat:'Все', ncat:'Все', curr:'RUB', turnkey:false, speed:'standard', dest:'RU', cart:[], favs:[] };
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    function haptic(t){ try{ tg&&tg.HapticFeedback&&(t==='sel'?tg.HapticFeedback.selectionChanged():tg.HapticFeedback.impactOccurred('light')); }catch(e){} }
+    function openTg(url){ if(tg&&tg.openTelegramLink&&url.startsWith('https://t.me/')) tg.openTelegramLink(url); else window.location.assign(url); }
+
+    (function initAutoTheme(){
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const syncTheme = () => {
+        const dark = tg && tg.colorScheme ? tg.colorScheme === 'dark' : mq.matches;
+        document.documentElement.classList.toggle('dark', dark);
+        const bg = dark ? '#09090b' : '#f7f6f3';
+        try{ tg&&tg.setHeaderColor&&tg.setHeaderColor(bg); tg&&tg.setBackgroundColor&&tg.setBackgroundColor(bg); }catch(e){}
+      };
+      try{ tg&&tg.ready(); tg&&tg.expand(); }catch(e){}
+      syncTheme();
+      tg&&tg.onEvent&&tg.onEvent('themeChanged', syncTheme);
+      mq.addEventListener&&mq.addEventListener('change', syncTheme);
+    })();
+
+    (async function autoSync(){
+      try{
+        const res = await fetch(API_HOST + '/api/channel-sync', {cache:'no-store'});
+        if(!res.ok) return;
+        const live = await res.json();
+        if(live.rates) DATA.r = live.rates;
+        if(Array.isArray(live.products) && live.products.length){
+          DATA.p = live.products.map(x=>({id:x.postNumber,t:x.title,b:x.brand,c:x.category,y:x.priceCny,w:x.estimatedWeightKg,s:x.specs||[],d:x.description,img:x.images[0]||'',u:x.postUrl}));
+        }
+        if(Array.isArray(live.stories) && live.stories.length){
+          DATA.n = live.stories.map(s=>({id:s.postNumber,t:s.title,tag:s.tag,d:s.fullText,img:s.imageUrl||'',p:s.linkedProductId?Number(s.linkedProductId.replace('post-','')):0,u:s.postUrl}));
+        }
+        renderAll();
+      }catch(e){}
+    })();
+
+    function cnyToCurr(cny){
+      const rub = cny * DATA.r.CNY_RUB;
+      if(state.curr==='CNY') return cny;
+      if(state.curr==='RUB') return rub;
+      if(state.curr==='USD') return rub / DATA.r.USD_RUB;
+      return rub / DATA.r.KZT_RUB;
+    }
+    function usdToCurr(usd){
+      const rub = usd * DATA.r.USD_RUB;
+      if(state.curr==='RUB') return rub;
+      if(state.curr==='USD') return usd;
+      if(state.curr==='CNY') return rub / DATA.r.CNY_RUB;
+      return rub / DATA.r.KZT_RUB;
+    }
+    function fmt(val){
+      const r = state.curr==='USD' ? Math.round(val*10)/10 : Math.round(val);
+      const s = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:state.curr==='USD'?1:0}).format(r);
+      return state.curr==='RUB'?s+' ₽':state.curr==='KZT'?s+' ₸':state.curr==='CNY'?s+' ¥':'$'+s;
+    }
+    function delCost(kg){ return usdToCurr(Math.max(.25,kg) * LOGI[state.dest][state.speed]); }
+
+    function setTab(tab){
+      haptic('sel'); state.tab = tab;
+      ['catalog','news','sourcing'].forEach(k=>{
+        document.getElementById('view-'+k).classList.toggle('hidden', k!==tab);
+        document.getElementById('dn-'+k).classList.toggle('active', k===tab);
+        document.getElementById('bn-'+k).classList.toggle('active', k===tab);
+      });
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function setPriceMode(tk){ haptic('sel'); state.turnkey=tk; document.getElementById('mode-china').classList.toggle('active',!tk); document.getElementById('mode-turnkey').classList.toggle('active',tk); renderCatalog(); }
+    function setSourcingTab(m){ haptic('sel'); document.getElementById('box-link').classList.toggle('hidden',m!=='link'); document.getElementById('box-calc').classList.toggle('hidden',m!=='calc'); document.getElementById('st-link').classList.toggle('active',m==='link'); document.getElementById('st-calc').classList.toggle('active',m==='calc'); }
+
+    function renderCurr(){
+      document.getElementById('hero-rate').textContent = '1 ¥ = ' + DATA.r.CNY_RUB + ' ₽';
+      document.getElementById('curr-box').innerHTML = CURRS.map(x=>`<button class="curr-btn ${state.curr===x.c?'active':''}" onclick="state.curr='${x.c}';haptic('sel');renderAll()">${x.s}</button>`).join('');
+    }
+    function renderCatalog(){
+      document.getElementById('cat-tabs').innerHTML = CATS.map(c=>`<button class="cat-btn ${state.cat===c?'active':''}" onclick="state.cat='${c}';haptic('sel');renderCatalog()">${c}</button>`).join('');
+      const q = (document.getElementById('search-in').value||'').trim().toLowerCase();
+      const list = DATA.p.filter(p=>(state.cat==='Все'||p.c===state.cat)&&(!q||p.t.toLowerCase().includes(q)||p.b.toLowerCase().includes(q)||p.d.toLowerCase().includes(q)));
+      document.getElementById('product-grid').innerHTML = list.map(p=>{
+        const qty = state.cart.filter(i=>i.p.id===p.id).reduce((s,i)=>s+i.q,0);
+        const fav = state.favs.includes(p.id);
+        const price = p.y!==null ? fmt(cnyToCurr(p.y)+(state.turnkey?delCost(p.w):0)) : 'По запросу';
+        return `<article class="card">
+          <div class="img-box">
+            <img src="${resolveImg(p.img)}" alt="${p.t}" loading="lazy" referrerpolicy="no-referrer" onclick="openProduct(${p.id})" onerror="imgFallback(this,'${p.img}')" />
+            <button class="fav-btn ${fav?'on':''}" onclick="toggleFav(${p.id})" aria-label="Избранное">${fav?'♥':'♡'}</button>
+          </div>
+          <div class="card-body">
+            <div onclick="openProduct(${p.id})" style="cursor:pointer">
+              <div class="card-meta">${p.b} · ${p.c}</div>
+              <h3 class="card-title">${p.t}</h3>
+            </div>
+            <div class="card-foot">
+              <div>
+                <div class="price-main">${price}</div>
+                <div class="price-sub">${p.y!==null?p.y+' ¥ · '+(state.turnkey?'под ключ':'в Китае'):'0% выкуп'}</div>
+              </div>
+              <button class="add-btn ${qty>0?'in':''}" onclick="addCart(${p.id},1)">${qty>0?qty:'+'}</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+    function renderNews(){
+      document.getElementById('news-tabs').innerHTML = NCATS.map(c=>`<button class="cat-btn ${state.ncat===c?'active':''}" onclick="state.ncat='${c}';haptic('sel');renderNews()">${c}</button>`).join('');
+      const list = DATA.n.filter(n=>state.ncat==='Все'||n.tag===state.ncat);
+      document.getElementById('news-grid').innerHTML = list.map(n=>`<article class="card">
+        ${n.img?`<div class="img-box" style="aspect-ratio:16/10"><img src="${resolveImg(n.img)}" alt="${n.t}" loading="lazy" referrerpolicy="no-referrer" onerror="imgFallback(this,'${n.img}')"/></div>`:''}
+        <div class="card-body">
+          <div>
+            <div class="card-meta">${n.tag} · #${n.id}</div>
+            <h3 class="card-title">${n.t}</h3>
+            <p class="hero-p" style="font-size:12.5px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${n.d}</p>
+          </div>
+          <div class="card-foot">
+            <button style="font-size:12px;font-weight:700" onclick="openNews(${n.id})">Читать</button>
+            ${n.p?`<button style="font-size:12px;font-weight:700;color:var(--accent)" onclick="openProduct(${n.p})">К товару →</button>`:''}
+          </div>
+        </div>
+      </article>`).join('');
+    }
+
+    function toggleFav(id){ haptic('sel'); state.favs = state.favs.includes(id)?state.favs.filter(x=>x!==id):[...state.favs,id]; renderCatalog(); }
+    function addCart(id,q){
+      const p=DATA.p.find(x=>x.id===id); if(!p)return;
+      haptic('light');
+      const ex=state.cart.find(i=>i.p.id===id);
+      if(ex) ex.q+=q; else state.cart.push({p,q});
+      updateBadges(); renderCatalog();
+    }
+    function updateBadges(){
+      const tot=state.cart.reduce((s,i)=>s+i.q,0);
+      document.getElementById('hdr-cnt').textContent=tot;
+      document.getElementById('bn-cnt').textContent=tot;
+    }
+
+    function openProduct(id){
+      const p=DATA.p.find(x=>x.id===id); if(!p)return;
+      haptic('light');
+      const del=delCost(p.w);
+      const base=p.y!==null?cnyToCurr(p.y):null;
+      document.getElementById('modal-kicker').textContent=p.b+' · Пост #'+p.id;
+      document.getElementById('modal-body').innerHTML=`
+        <div class="img-box" style="border-radius:16px"><img src="${resolveImg(p.img)}" alt="${p.t}" referrerpolicy="no-referrer" onerror="imgFallback(this,'${p.img}')"/></div>
+        <h2 class="disp" style="font-size:18px;margin:14px 0 8px">${p.t}</h2>
+        <p style="font-size:13.5px;line-height:1.55;color:var(--muted);white-space:pre-line">${p.d}</p>
+        ${p.s.length?`<div class="mono" style="font-size:12px;color:var(--muted);margin-top:8px">${p.s.join(' / ')}</div>`:''}
+        <div class="summary-box">
+          <div class="sum-row"><span>Цена в Китае (0% комиссия)</span><strong class="mono">${base!==null?fmt(base)+' ('+p.y+' ¥)':'По запросу'}</strong></div>
+          <div class="sum-row"><span>Доставка (~${p.w} кг)</span><strong class="mono">≈ ${fmt(del)}</strong></div>
+          ${base!==null?`<div class="sum-row" style="font-size:14px;padding-top:6px;border-top:1px solid var(--border)"><strong>Итого под ключ</strong><strong class="mono">${fmt(base+del)}</strong></div>`:''}
+        </div>
+        <button class="btn-ghost" style="width:100%;margin-top:12px" onclick="openTg('${p.u}')">Открыть пост в @chinaforeverybody ↗</button>`;
+      document.getElementById('modal-foot').innerHTML=`<button class="btn-primary" style="width:100%" onclick="addCart(${p.id},1);closeModal()">Добавить в заявку</button>`;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function openNews(id){
+      const n=DATA.n.find(x=>x.id===id); if(!n)return;
+      haptic('light');
+      document.getElementById('modal-kicker').textContent=n.tag+' · #'+n.id;
+      document.getElementById('modal-body').innerHTML=`
+        ${n.img?`<div class="img-box" style="border-radius:16px;aspect-ratio:16/10;margin-bottom:12px"><img src="${resolveImg(n.img)}" alt="${n.t}" referrerpolicy="no-referrer" onerror="imgFallback(this,'${n.img}')"/></div>`:''}
+        <h2 class="disp" style="font-size:18px;margin:0 0 10px">${n.t}</h2>
+        <p style="font-size:14px;line-height:1.6;color:var(--muted);white-space:pre-line">${n.d}</p>`;
+      document.getElementById('modal-foot').innerHTML=`<div style="display:flex;gap:8px">
+        ${n.p?`<button class="btn-primary" style="flex:1" onclick="closeModal();setTab('catalog');openProduct(${n.p})">Открыть товар</button>`:''}
+        <button class="btn-ghost" style="flex:1" onclick="openTg('${n.u}')">В Telegram ↗</button>
+      </div>`;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function openCart(){
+      haptic('light');
+      document.getElementById('modal-kicker').textContent='Оформление заявки Cargo 1966';
+      if(!state.cart.length){
+        document.getElementById('modal-body').innerHTML='<p style="text-align:center;padding:36px 0;color:var(--muted)">Добавьте товары из витрины для расчёта выкупа и консолидации.</p>';
+        document.getElementById('modal-foot').innerHTML='<button class="btn-ghost" style="width:100%" onclick="closeModal()">Перейти в витрину</button>';
+      }else{
+        const sumCny=state.cart.reduce((s,i)=>s+(i.p.y||0)*i.q,0);
+        const sumKg=state.cart.reduce((s,i)=>s+i.p.w*i.q,0);
+        const tot=cnyToCurr(sumCny)+delCost(sumKg);
+        document.getElementById('modal-body').innerHTML=state.cart.map((i,idx)=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:600">${i.p.t}</div><div class="mono" style="font-size:11px;color:var(--muted)">${i.p.y?i.p.y*i.q+' ¥':'По запросу'}</div></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="curr-btn" onclick="state.cart[${idx}].q--;if(state.cart[${idx}].q<=0)state.cart.splice(${idx},1);updateBadges();renderCatalog();openCart()">−</button>
+              <span class="mono">${i.q}</span>
+              <button class="curr-btn" onclick="state.cart[${idx}].q++;updateBadges();renderCatalog();openCart()">+</button>
+            </div>
+          </div>`).join('')+`
+          <div class="summary-box">
+            <div class="sum-row"><span>Товары (${sumCny} ¥ · 0% комиссия)</span><strong class="mono">${fmt(cnyToCurr(sumCny))}</strong></div>
+            <div class="sum-row"><span>Доставка (~${sumKg.toFixed(1)} кг)</span><strong class="mono">≈ ${fmt(delCost(sumKg))}</strong></div>
+            <div class="sum-row" style="font-size:14px"><strong>Итого под ключ</strong><strong class="mono">${fmt(tot)}</strong></div>
+          </div>`;
+        document.getElementById('modal-foot').innerHTML=`<button class="btn-primary" style="width:100%" onclick="submitCart()">Отправить заявку в Telegram</button>`;
+      }
+      document.getElementById('modal').classList.add('open');
+    }
+    function submitCart(){
+      try{ tg&&tg.sendData&&tg.sendData(JSON.stringify(state.cart.map(i=>({post:i.p.id,qty:i.q})))); }catch(e){}
+      openTg('https://t.me/cargo1966_zayavki_bot?start=raschet');
+    }
+    function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+    function calcSourcing(){
+      const cny=Math.max(0,+document.getElementById('src-cny').value||0);
+      const kg=Math.max(.2,+document.getElementById('src-kg').value||2);
+      state.dest=document.getElementById('src-dest').value;
+      state.speed=document.getElementById('src-spd').value;
+      const g=cnyToCurr(cny), d=delCost(kg);
+      document.getElementById('src-summary').innerHTML=`
+        <div class="sum-row"><span>Выкуп товара (0% комиссия)</span><strong class="mono">${fmt(g)}</strong></div>
+        <div class="sum-row"><span>Доставка (${kg} кг)</span><strong class="mono">≈ ${fmt(d)}</strong></div>
+        <div class="sum-row" style="font-size:14px"><strong>Итого под ключ</strong><strong class="mono">≈ ${fmt(g+d)}</strong></div>`;
+    }
+    function sendCustomOrder(){ openTg('https://t.me/cargo1966_zayavki_bot?start=raschet'); }
+    function calcVolumetric(){
+      const l=+document.getElementById('c-l').value||0, w=+document.getElementById('c-w').value||0, h=+document.getElementById('c-h').value||0, kg=+document.getElementById('c-kg').value||0;
+      const vol=+((l*w*h)/6000).toFixed(2), bill=Math.max(kg,vol);
+      const s=usdToCurr(Math.max(.25,bill)*LOGI[state.dest].standard), e=usdToCurr(Math.max(.25,bill)*LOGI[state.dest].express);
+      document.getElementById('vol-summary').innerHTML=`
+        <div class="sum-row"><span>Объёмный / расчётный вес</span><strong class="mono">${vol} кг / ${bill} кг</strong></div>
+        <div class="sum-row"><span>Обычная (7–14 дней)</span><strong class="mono">≈ ${fmt(s)}</strong></div>
+        <div class="sum-row"><span>Экспресс (2–4 дня)</span><strong class="mono">≈ ${fmt(e)}</strong></div>`;
+    }
+    function renderAll(){ renderCurr(); renderCatalog(); renderNews(); calcSourcing(); calcVolumetric(); updateBadges(); }
+    renderAll();
+  </script>
+</body>
+</html>
